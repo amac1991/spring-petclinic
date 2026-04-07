@@ -1,0 +1,142 @@
+{
+  "repo_notes": [
+    {
+      "content": "This is the Spring PetClinic reference application built on Spring Boot 4.0.3. It uses Java 17, Spring Data JPA, Thymeleaf, and supports H2 (default), MySQL 9.6, and PostgreSQL 18.3 as database backends. HSQLDB support has been fully removed; only H2 is used as the in-memory default. The application uses a snake_case physical naming strategy (PhysicalNamingStrategySnakeCaseImpl) and configures Hibernate batch fetch size of 16 to mitigate N+1 queries.",
+      "author": "Devin"
+    },
+    {
+      "content": "Recent major changes: Spring Boot upgraded to 4.0.3 parent. Docker images updated to mysql:9.6 and postgres:18.3 in docker-compose.yml, Kubernetes manifests, Testcontainers configurations, and README examples. Checkstyle pinned to v12.3.1 because v13 requires JDK 21 minimum. Gradle CycloneDX plugin fixed to depend on compileJava and skip test configurations. Native buildtools plugin upgraded to 0.11.5 in Gradle. Apache Maven upgraded to 3.9.12 via maven-wrapper.properties. All outdated HSQLDB references removed from codebase.",
+      "author": "Devin"
+    },
+    {
+      "content": "Build system: Dual Maven (pom.xml) and Gradle (build.gradle) support. Maven wrapper v3.3.4 downloads Apache Maven 3.9.12. Gradle wrapper uses Gradle 9.2.1. Both enforce Java 17. The Gradle build uses io.spring.javaformat v0.0.47, io.spring.nohttp v0.0.11, org.graalvm.buildtools.native v0.11.5, and org.cyclonedx.bom v3.2.0. Checkstyle v12.3.1 is used in both builds. Spring Java Format v0.0.47 enforces code style. Bootstrap 5.3.8 via WebJars for frontend styling.",
+      "author": "Devin"
+    },
+    {
+      "content": "Testing: Test dependencies updated to use Spring Boot 4.x specific starters (spring-boot-starter-data-jpa-test, spring-boot-starter-restclient-test, spring-boot-starter-webmvc-test). Test method naming conventions improved. MySQL integration tests use Testcontainers with mysql:9.6. PostgreSQL integration tests use Docker Compose with spring-boot-docker-compose. The Docker Compose main method in PostgresIntegrationTests was fixed to properly pass profile arguments. PetClinicIntegrationTests includes a main() method that disables docker compose lifecycle for standalone H2 testing.",
+      "author": "Devin"
+    },
+    {
+      "content": "JPA/Hibernate configuration: The application uses snake_case physical naming strategy (org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl) configured in application.properties. Hibernate default_batch_fetch_size is set to 16 to optimize query performance and reduce N+1 issues. DDL auto is set to 'none' and open-in-view is disabled. SQL init scripts are loaded per database profile from classpath db/{database}/ paths.",
+      "author": "Devin"
+    },
+    {
+      "content": "CI/CD: GitHub Actions workflows for both Maven and Gradle. Maven workflow runs './mvnw -B verify' and Gradle runs './gradlew build', both on Java 17 with ubuntu-latest. A separate deploy-and-test-cluster.yml workflow exists for Kubernetes deployment testing. The README clarifies that Java 17 is required for both build and runtime, and documents both Maven and Gradle usage clearly.",
+      "author": "Devin"
+    },
+    {
+      "content": "Key source packages: org.springframework.samples.petclinic.owner (Owner, Pet, PetType, Visit entities with controllers and repositories), org.springframework.samples.petclinic.vet (Vet, Specialty, Vets wrapper with VetController and cached VetRepository), org.springframework.samples.petclinic.system (CacheConfiguration with JCache/Caffeine, CrashController, WebConfiguration for i18n, WelcomeController), org.springframework.samples.petclinic.model (BaseEntity, NamedEntity, Person base classes). GraalVM native image support via PetClinicRuntimeHints registering resource patterns and serialization types.",
+      "author": "Devin"
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "High-level overview of the Spring PetClinic application: its purpose as a Spring Boot reference implementation, key technologies (Spring Boot 4.0.3, Java 17, Spring Data JPA, Thymeleaf, H2/MySQL/PostgreSQL), layered architecture diagram, and navigation guide to all wiki sections."
+    },
+    {
+      "title": "Getting Started",
+      "purpose": "Setup and running instructions: prerequisites (Java 17+, Git, Docker optional), Maven wrapper (v3.3.4, Apache Maven 3.9.12) and Gradle wrapper (v9.2.1) bootstrapping, run commands (./mvnw spring-boot:run, ./gradlew bootRun), database profile activation for H2/MySQL/PostgreSQL, Docker Compose usage with mysql:9.6 and postgres:18.3, and CSS compilation with the Maven css profile.",
+      "parent": "Overview"
+    },
+    {
+      "title": "Developer Tooling & IDE Setup",
+      "purpose": "Development environment configuration: VS Code DevContainer with Oracle JDK 21, Gitpod with Java 17.0.7-ms via SDKMAN, .editorconfig formatting rules, Checkstyle v12.3.1 with NoHTTP checks (pinned to v12 since v13 requires JDK 21), Spring Java Format v0.0.47, .gitignore structure, and IDE-specific configurations for Eclipse/STS, IntelliJ IDEA, and VS Code.",
+      "parent": "Overview"
+    },
+    {
+      "title": "Application Architecture",
+      "purpose": "Architectural overview: layered structure (Web Layer, Data Access Layer, Domain Model), Spring Boot entry point (PetClinicApplication with @SpringBootApplication and @ImportRuntimeHints), package-by-feature organization (owner, vet, system, model packages), and how components interact across layers.",
+      "parent": null
+    },
+    {
+      "title": "Domain Model",
+      "purpose": "Entity class hierarchy and relationships: BaseEntity (Integer id), NamedEntity (name), Person (firstName, lastName), Owner aggregate (address, city, telephone, pets collection with EAGER fetch), Pet (name, birthDate, type, visits), PetType, Visit (visitDate, description), Vet (specialties with ManyToMany), Specialty. JPA annotations, cascade strategies, and the Vets XML wrapper class.",
+      "parent": "Application Architecture"
+    },
+    {
+      "title": "Web Layer - Controllers",
+      "purpose": "Spring MVC controllers: OwnerController (CRUD for owners with last name search and pagination), PetController (add/edit pets with PetTypeFormatter and PetValidator), VisitController (visit creation), VetController (vet listing with pagination and JSON/XML via Vets wrapper), WelcomeController (welcome page), CrashController (error testing endpoint). InitBinder usage for securing ID fields.",
+      "parent": "Application Architecture"
+    },
+    {
+      "title": "Data Access Layer - Repositories",
+      "purpose": "Spring Data JPA repositories: OwnerRepository (findByLastName with LIKE query, findById with FETCH JOIN), VetRepository (findAll with @Cacheable, paginated findAll), PetTypeRepository (findPetTypes with custom @Query ordering). Transaction management with @Transactional(readOnly=true). Repository interface extending Spring Data Repository base.",
+      "parent": "Application Architecture"
+    },
+    {
+      "title": "System Configuration & Cross-Cutting Concerns",
+      "purpose": "Application configuration: CacheConfiguration with JCache API and Caffeine runtime, WebConfiguration for i18n with SessionLocaleResolver and LocaleChangeInterceptor, PetClinicRuntimeHints for GraalVM native image support (registering db/*, messages/*, mysql-default-conf resource patterns and serialization types). Application properties including snake_case naming strategy (PhysicalNamingStrategySnakeCaseImpl) and Hibernate batch fetch size of 16.",
+      "parent": "Application Architecture"
+    },
+    {
+      "title": "Frontend & UI",
+      "purpose": "Frontend technology stack overview: Thymeleaf server-side rendering with layout dialect, Bootstrap 5.3.8 via WebJars, Font Awesome 4.7.0, SCSS compilation via Maven css profile with libsass, static resources caching (12h max-age), and internationalization support.",
+      "parent": null
+    },
+    {
+      "title": "Thymeleaf Templates",
+      "purpose": "Template structure in src/main/resources/templates/: layout fragments (layout.html), owner templates (createOrUpdateOwnerForm, ownerDetails, ownersList), pet templates (createOrUpdatePetForm), visit templates (createOrUpdateVisitForm), vet templates (vetList), error page, and welcome page. Thymeleaf HTML mode configuration.",
+      "parent": "Frontend & UI"
+    },
+    {
+      "title": "Internationalization (i18n)",
+      "purpose": "i18n setup: message bundles in src/main/resources/messages/, WebConfiguration with SessionLocaleResolver (defaults to English) and LocaleChangeInterceptor (lang parameter), supported locales, and how PetClinicRuntimeHints registers messages/* for native image support.",
+      "parent": "Frontend & UI"
+    },
+    {
+      "title": "CSS & Static Assets",
+      "purpose": "Static resource management: SCSS source in src/main/scss/petclinic.scss, compiled CSS in src/main/resources/static/resources/css/petclinic.css, Bootstrap 5.3.8 SCSS integration via Maven css profile with libsass-maven-plugin v0.3.4, webjars-locator-lite v1.1.3, and static resource cache control (12h max-age).",
+      "parent": "Frontend & UI"
+    },
+    {
+      "title": "Database & Persistence",
+      "purpose": "Database strategy overview: three supported backends (H2 in-memory default, MySQL 9.6, PostgreSQL 18.3), Spring Profiles for switching, snake_case physical naming strategy, Hibernate batch fetch size optimization, DDL auto set to none with SQL init scripts per profile. No HSQLDB support (removed).",
+      "parent": null
+    },
+    {
+      "title": "Database Schema & Seed Data",
+      "purpose": "Schema structure: seven tables (vets, specialties, vet_specialties, types, owners, pets, visits) with foreign keys and indexes. SQL init scripts in db/h2/, db/mysql/, db/postgres/ directories. Schema uses snake_case column names mapped via PhysicalNamingStrategySnakeCaseImpl. Seed data populates sample owners, pets, vets, specialties, and visits.",
+      "parent": "Database & Persistence"
+    },
+    {
+      "title": "Database Profiles & Configuration",
+      "purpose": "Profile-specific configuration: default H2 profile (in-memory, h2-console at /h2-console), MySQL profile (application-mysql.properties with env var overrides MYSQL_URL/MYSQL_USER/MYSQL_PASS, Docker mysql:9.6), PostgreSQL profile (application-postgres.properties with POSTGRES_URL/POSTGRES_USER/POSTGRES_PASS, Docker postgres:18.3). Docker Compose services and Kubernetes manifests (k8s/db.yml with postgres:18.3).",
+      "parent": "Database & Persistence"
+    },
+    {
+      "title": "Testing",
+      "purpose": "Testing strategy overview: unit tests, web layer tests, and integration tests. Test dependencies include spring-boot-starter-data-jpa-test, spring-boot-starter-restclient-test, spring-boot-starter-webmvc-test, spring-boot-testcontainers, and testcontainers-junit-jupiter. Updated test method naming conventions following Spring conventions.",
+      "parent": null
+    },
+    {
+      "title": "Unit & Web Layer Tests",
+      "purpose": "Unit and web layer testing: controller tests using MockMvc, PetValidator tests, PetTypeFormatter tests, model attribute tests. Test structure mirrors main package layout in src/test/java/. Tests use JUnit 5 platform with AssertJ assertions.",
+      "parent": "Testing"
+    },
+    {
+      "title": "Integration & Database Tests",
+      "purpose": "Integration testing: PetClinicIntegrationTests (H2 default with main() for standalone dev, disables docker compose lifecycle), MySqlIntegrationTests (Testcontainers with mysql:9.6, @ServiceConnection, @DisabledInNativeImage/@DisabledInAotMode), PostgresIntegrationTests (Docker Compose with spring-boot-docker-compose, fixed main() method passing postgres profile arguments, PropertiesLogger utility). MysqlTestApplication provides @ServiceConnection bean for MySQL Testcontainer.",
+      "parent": "Testing"
+    },
+    {
+      "title": "Build, CI/CD & Deployment",
+      "purpose": "Build and deployment overview: dual Maven/Gradle build systems, GitHub Actions CI pipelines, container image building via Spring Boot plugin, Kubernetes deployment manifests, and GraalVM native image support.",
+      "parent": null
+    },
+    {
+      "title": "Build System",
+      "purpose": "Build configuration details: Maven (pom.xml) with Spring Boot 4.0.3 parent, maven-enforcer-plugin for Java 17, spring-javaformat-maven-plugin v0.0.47, maven-checkstyle-plugin v3.6.0 with Checkstyle v12.3.1, jacoco-maven-plugin v0.8.14, cyclonedx-maven-plugin for SBOM, git-commit-id-maven-plugin. Gradle (build.gradle) with native buildtools v0.11.5, cyclonedx.bom v3.2.0 (fixed to dependOn compileJava and skip test configs), dependency-management v1.1.7. Maven wrapper v3.3.4 with Apache Maven 3.9.12, Gradle wrapper with Gradle 9.2.1.",
+      "parent": "Build, CI/CD & Deployment"
+    },
+    {
+      "title": "CI/CD Pipelines & Deployment",
+      "purpose": "CI/CD setup: GitHub Actions maven-build.yml (./mvnw -B verify on Java 17) and gradle-build.yml (./gradlew build on Java 17) triggered on push/PR to main. deploy-and-test-cluster.yml for Kubernetes testing. Container builds via ./mvnw spring-boot:build-image. Kubernetes manifests in k8s/: db.yml (PostgreSQL 18.3 deployment with Service Binding secrets) and petclinic.yml (app deployment with postgres profile, health probes at /livez and /readyz, volume-mounted service binding).",
+      "parent": "Build, CI/CD & Deployment"
+    },
+    {
+      "title": "Glossary",
+      "purpose": "Key terms and concepts: Spring Boot 4.0.3, Spring Data JPA, Thymeleaf, Hibernate PhysicalNamingStrategySnakeCaseImpl, batch fetch size, Caffeine/JCache caching, Testcontainers, Docker Compose integration, Service Binding (Kubernetes), GraalVM Native Image, RuntimeHints, CycloneDX SBOM, Checkstyle v12, Spring Java Format, WebJars, InitBinder, PetValidator, PetTypeFormatter."
+    }
+  ]
+}
